@@ -3,7 +3,12 @@ const db = require('./db');
 const { error } = require('node:console');
 const app = express();
 const jwt=require('jsonwebtoken');
+const multer = require('multer');
+const path=require('path');
+const { request } = require('node:http');
 const JWT_SECERT="raman25";
+// create publicly accessible folder
+app.use('/uploads',express.static('uploads'));
 app.use(express.json());
 
 // add a new data and register
@@ -124,26 +129,6 @@ app.get('/view-profile',(request,response)=>{
 });
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // get data
 
 app.get('/read-Data-students', (request, response) => {
@@ -260,6 +245,241 @@ app.delete('/delete-id/:id',(request,response)=>{
 });
 })
 
+
+////// UPLOADS IMAGE
+
+// create multer storage
+const storage = multer.diskStorage({
+    destination: './uploads',
+    filename: (req, file, cb) => {
+        cb(null, Date.now() + path.extname(file.originalname));
+    }
+});
+
+// initialize multer
+const upload = multer({ storage: storage });
+
+
+// image upload in mysql by post method
+app.post('/add-image', upload.single("photos"), async (request, response) => {
+
+    // Check file upload
+    if (!request.file) {
+        return response.status(400).json({
+            message: "please upload students image"
+        });
+    }
+
+    const { name, gender, email, age, phone, birthdate, city, address, state, country, password, department, description } = request.body;
+
+    const filename = request.file.filename; // uploaded image ka naam
+
+    try {
+        // Insert query
+        const [result] = await db.query(
+            "INSERT INTO students(name, gender, email, age, phone, birthdate, city, address, state, country, password, department, image, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [name, gender, email, age, phone, birthdate, city, address, state, country, password, department, filename, description]
+        );
+
+        response.status(201).json({
+            message: "students added successfully",
+            students: {
+                studentsId: result.insertId,
+                name,
+                gender,
+                email,
+                age,
+                phone,
+                birthdate,
+                city,
+                address,
+                state,
+                country,
+                password,
+                department,
+                image: filename,
+                description
+            }
+        });
+
+    } catch (error) {
+        console.log(error);
+        response.status(500).json({
+            message: "server internal error"
+        });
+    }
+});
+
+// image fetch by get method
+
+
+app.get('/images-fetch', (request, response) => {
+    db.query("SELECT * FROM students", (err, result) => {
+        if (err) {
+            console.log(err);
+            return response.status(500).json({
+                message: "server internal error"
+            });
+        }
+
+        response.status(200).json({
+            message: "students fetched successfully",
+            data: result
+        });
+    });
+});
+
+
+// put method to update all images
+
+
+// UPDATE IMAGE + OTHER FIELDS USING PUT
+
+app.put('/update-image/:id', upload.single("producting"), async (request, response) => {
+
+    const studentId = request.params.id;
+
+    // Check file upload
+    if (!request.file) {
+        return response.status(400).json({
+            message: "please upload students image"
+        });
+    }
+
+    const { name, gender, email, age, phone, birthdate, city, address, state, country, password, department, description } = request.body;
+
+    const filename = request.file.filename; // new uploaded image
+
+    try {
+        // Update query
+        const [result] = await db.query(
+            `UPDATE students SET 
+                name=?, gender=?, email=?, age=?, phone=?, birthdate=?, city=?, address=?, 
+                state=?, country=?, password=?, department=?, image=?, description=? 
+             WHERE id=?`,
+            [name, gender, email, age, phone, birthdate, city, address, state, country, password, department, filename, description, studentId]
+        );
+
+        response.status(200).json({
+            message: "students updated successfully",
+            students: {
+                studentsId: studentId,
+                name,
+                gender,
+                email,
+                age,
+                phone,
+                birthdate,
+                city,
+                address,
+                state,
+                country,
+                password,
+                department,
+                image: filename,
+                description
+            }
+        });
+
+    } catch (error) {
+        console.log(error);
+        response.status(500).json({
+            message: "server internal error"
+        });
+    }
+});
+
+// patch method 
+
+
+app.patch('/patch-images/:id', upload.single("producting"), async (request, response) => {
+
+    const studentId = request.params.id;
+
+    // Check file upload
+    if (!request.file) {
+        return response.status(400).json({
+            message: "please upload students image"
+        });
+    }
+
+    const { name, gender, email, age, phone, birthdate, city, address, state, country, password, department, description } = request.body;
+
+    const filename = request.file.filename; // new uploaded image
+
+    try {
+        // Update query
+        const [result] = await db.query(
+            `UPDATE students SET 
+                name=?, gender=?, email=?, age=?, phone=?, birthdate=?, city=?, address=?, 
+                state=?, country=?, password=?, department=?, image=?, description=? 
+             WHERE id=?`,
+            [name, gender, email, age, phone, birthdate, city, address, state, country, password, department, filename, description, studentId]
+        );
+
+        response.status(200).json({
+            message: "students updated successfully",
+            students: {
+                studentsId: studentId,
+                name,
+                gender,
+                email,
+                age,
+                phone,
+                birthdate,
+                city,
+                address,
+                state,
+                country,
+                password,
+                department,
+                image: filename,
+                description
+            }
+        });
+
+    } catch (error) {
+        console.log(error);
+        response.status(500).json({
+            message: "server internal error"
+        });
+    }
+});
+
+// delete method 
+
+
+app.delete('/remove-students/:id', async (request, response) => {
+
+    const studentId = request.params.id;
+
+    try {
+
+        const [result] = await db.query(
+            "DELETE FROM students WHERE id=?",
+            [studentId]
+        );
+
+        // student id exist nahi hai
+        if (result.affectedRows === 0) {
+            return response.status(404).json({
+                message: "student not found"
+            });
+        }
+
+        response.status(200).json({
+            message: "student deleted successfully",
+            studentsId: studentId
+        });
+
+    } catch (error) {
+        console.log("error:", error);
+        response.status(500).json({
+            message: "server internal error"
+        });
+    }
+
+});
 
 
 
