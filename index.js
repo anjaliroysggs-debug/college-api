@@ -2,21 +2,21 @@ const express = require('express');
 const db = require('./db');
 const { error } = require('node:console');
 const app = express();
-const jwt=require('jsonwebtoken');
+const jwt = require('jsonwebtoken');
 const multer = require('multer');
-const path=require('path');
+const path = require('path');
 const { request } = require('node:http');
-const JWT_SECERT="raman25";
+const JWT_SECERT = "raman25";
 // create publicly accessible folder
-app.use('/uploads',express.static('uploads'));
+app.use('/uploads', express.static('uploads'));
 app.use(express.json());
 
 // add a new data and register
 
 app.post('/add-NewData-students', (request, response) => {
-    const { name, gender, email, age, phone, birthdate, city, address, state, country, password, department, image, description } = request.body;
+    const { name, gender, email, age,salary,attendence,joining_date,experience_years,qualification,phone, birthdate, city, address, state, country, password, department, image, description } = request.body;
 
-    if (!name || !gender || !email || !age || !phone || !birthdate || !city || !address || !state || !country || !password || !department || !image || !description) {
+    if (!name || !gender || !email || !age||!salary ||!attendence||!joining_date ||!experience_years||!qualification ||!phone || !birthdate || !city || !address || !state || !country || !password || !department || !image || !description) {
         return response.status(400).json({
             message: "please provide all required fields"
         });
@@ -24,7 +24,7 @@ app.post('/add-NewData-students', (request, response) => {
 
     const sql = "INSERT INTO students(name, gender, email, age, phone, birthdate, city, address, state, country, password, department, image, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-    db.query(sql, [name, gender, email, age, phone, birthdate, city, address, state, country, password, department, image, description], (error, result) => {
+    db.query(sql, [name, gender, email, age,salary,attendence,joining_date,experience_years,qualification, phone, birthdate, city, address, state, country, password, department, image, description], (error, result) => {
         if (error) {
             console.log("error", error);
             return response.status(500).json({ message: "database error" });
@@ -38,6 +38,11 @@ app.post('/add-NewData-students', (request, response) => {
                 gender,
                 email,
                 age,
+                salary,
+                attendence,
+                joining_date,
+                experience_years,
+                qualification,
                 phone,
                 birthdate,
                 city,
@@ -56,7 +61,7 @@ app.post('/add-NewData-students', (request, response) => {
 // login
 
 
-app.post('/data', (request, response) => {
+app.post('/login-data', (request, response) => {
 
     const { email, password } = request.body;
 
@@ -101,28 +106,28 @@ app.post('/data', (request, response) => {
 // view a profile Testing 
 
 
-app.get('/view-profile',(request,response)=>{
+app.get('/view-profile', (request, response) => {
 
-    const authHeader=request.headers['authorization'];
+    const authHeader = request.headers['authorization'];
 
-    const token=authHeader && authHeader.split(' ')[1];
+    const token = authHeader && authHeader.split(' ')[1];
 
-    if(!token){
+    if (!token) {
         return response.status(401).json({
-            message:"token missing"
+            message: "token missing"
         });
     }
 
-    jwt.verify(token,JWT_SECERT,(error,result)=>{
-        if(error){
-         return response.status(403).json({
-            message:"invalid token"
-         });
+    jwt.verify(token, JWT_SECERT, (error, result) => {
+        if (error) {
+            return response.status(403).json({
+                message: "invalid token"
+            });
         }
-        else{
+        else {
             response.json({
-                message:"this is your profile",
-                token:result
+                message: "this is your profile",
+                token: result
             });
         }
     });
@@ -132,10 +137,10 @@ app.get('/view-profile',(request,response)=>{
 // get data
 
 app.get('/read-Data-students', (request, response) => {
-   
+
     const sql = "SELECT * FROM students";
 
-    db.query(sql,  (error, result) => {
+    db.query(sql, (error, result) => {
         if (error) {
             console.log("error", error);
             return response.status(500).json({ message: "database error" });
@@ -145,8 +150,8 @@ app.get('/read-Data-students', (request, response) => {
             message: "students added successfully",
             id: result.insertId,
             students: result
-              
-            
+
+
         });
     });
 });
@@ -154,7 +159,7 @@ app.get('/read-Data-students', (request, response) => {
 // get specific id
 
 app.get('/read-students-id/:id', (request, response) => {
-   const id=parseInt(request.params.id);
+    const id = parseInt(request.params.id);
     const sql = "SELECT id FROM students";
 
     db.query(sql, [id], (error, result) => {
@@ -165,8 +170,8 @@ app.get('/read-students-id/:id', (request, response) => {
 
         response.status(200).json({
             message: "students added successfully",
-           students: result
-  });
+            students: result
+        });
     });
 });
 
@@ -178,15 +183,15 @@ app.get('/read-students-id/:id', (request, response) => {
 app.put('/update-all-fields-id/:id', (request, response) => {
     const id = parseInt(request.params.id);
 
-    const { name, gender, email, age, phone, birthdate, city, address, state, country, password, department, image, description } = request.body;
+    const { name, gender, email, age,salary,attendence,joining_date,experience_years,qualification,phone, birthdate, city, address, state, country, password, department, image, description } = request.body;
 
     const sql = `
         UPDATE students 
-        SET name=?, gender=?, email=?, age=?, phone=?, birthdate=?, city=?, address=?, state=?, country=?, password=?, department=?, image=?, description=?
+        SET name=?, gender=?, email=?, age=?,salary=?,attendence=?,joining_date=?,experience_years=?,qualification=?, phone=?, birthdate=?, city=?, address=?, state=?, country=?, password=?, department=?, image=?, description=?
         WHERE id=?
     `;
 
-    db.query(sql, [name, gender, email, age, phone, birthdate, city, address, state, country, password, department, image, description, id], (error, result) => {
+    db.query(sql, [name, gender, email, age,salary,attendence,joining_date,experience_years,qualification, phone, birthdate, city, address, state, country, password, department, image, description, id], (error, result) => {
         if (error) {
             console.log("error", error);
             return response.status(500).json({ message: "database error" });
@@ -228,21 +233,21 @@ app.patch('/single-field-update/:id', (request, response) => {
 
 // delete method
 
-app.delete('/delete-id/:id',(request,response)=>{
+app.delete('/delete-id/:id', (request, response) => {
 
-    const id=parseInt(request.params.id);
-    const sql="DELETE FROM students WHERE id=?";
-    db.query(sql,[id],(error,result)=>{
-    if(error){
-        console.log("erroe"+error);
-    }
-    else{
-        response.status(201).json({
-            message:"the data is delete successfully",
-            id:id
-        })
-}
-});
+    const id = parseInt(request.params.id);
+    const sql = "DELETE FROM students WHERE id=?";
+    db.query(sql, [id], (error, result) => {
+        if (error) {
+            console.log("erroe" + error);
+        }
+        else {
+            response.status(201).json({
+                message: "the data is delete successfully",
+                id: id
+            })
+        }
+    });
 })
 
 
@@ -277,8 +282,8 @@ app.post('/add-image', upload.single("photos"), async (request, response) => {
     try {
         // Insert query
         const [result] = await db.query(
-            "INSERT INTO students(name, gender, email, age, phone, birthdate, city, address, state, country, password, department, image, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [name, gender, email, age, phone, birthdate, city, address, state, country, password, department, filename, description]
+            "INSERT INTO students(name, gender, email, age,salary,attendence,joining_date,experience_years,qualification, phone, birthdate, city, address, state, country, password, department, image, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [name, gender, email, age,salary,attendence,joining_date,experience_years,qualification, phone, birthdate, city, address, state, country, password, department, filename, description]
         );
 
         response.status(201).json({
@@ -289,6 +294,11 @@ app.post('/add-image', upload.single("photos"), async (request, response) => {
                 gender,
                 email,
                 age,
+                salary,
+                attendence,
+                joining_date,
+                experience_years,
+                qualification,
                 phone,
                 birthdate,
                 city,
@@ -346,7 +356,7 @@ app.put('/update-image/:id', upload.single("producting"), async (request, respon
         });
     }
 
-    const { name, gender, email, age, phone, birthdate, city, address, state, country, password, department, description } = request.body;
+    const { name, gender, email, age,salary,attendence,joining_date,experience_years,qualification, phone, birthdate, city, address, state, country, password, department, description } = request.body;
 
     const filename = request.file.filename; // new uploaded image
 
@@ -354,10 +364,11 @@ app.put('/update-image/:id', upload.single("producting"), async (request, respon
         // Update query
         const [result] = await db.query(
             `UPDATE students SET 
-                name=?, gender=?, email=?, age=?, phone=?, birthdate=?, city=?, address=?, 
+                name=?, gender=?, email=?, age=?,salary=?,attendence=?,joining_date=?,experience_years=?,qualification=?,
+                 phone=?, birthdate=?, city=?, address=?, 
                 state=?, country=?, password=?, department=?, image=?, description=? 
              WHERE id=?`,
-            [name, gender, email, age, phone, birthdate, city, address, state, country, password, department, filename, description, studentId]
+            [name, gender, email, age,salary,attendence,joining_date,experience_years,qualification, phone, birthdate, city, address, state, country, password, department, filename, description, studentId]
         );
 
         response.status(200).json({
@@ -368,6 +379,11 @@ app.put('/update-image/:id', upload.single("producting"), async (request, respon
                 gender,
                 email,
                 age,
+                salary,
+                attendence,
+                joining_date,
+                experience_years,
+                qualification,
                 phone,
                 birthdate,
                 city,
@@ -403,7 +419,7 @@ app.patch('/patch-images/:id', upload.single("producting"), async (request, resp
         });
     }
 
-    const { name, gender, email, age, phone, birthdate, city, address, state, country, password, department, description } = request.body;
+    const { name, gender, email, age,salary,attendence,joining_date,experience_years,qualification, phone, birthdate, city, address, state, country, password, department, description } = request.body;
 
     const filename = request.file.filename; // new uploaded image
 
@@ -411,10 +427,11 @@ app.patch('/patch-images/:id', upload.single("producting"), async (request, resp
         // Update query
         const [result] = await db.query(
             `UPDATE students SET 
-                name=?, gender=?, email=?, age=?, phone=?, birthdate=?, city=?, address=?, 
+                name=?, gender=?, email=?, age=?,salary=?,attendence=?,joining_date=?,experience_years=?,qualification=?,
+                 phone=?, birthdate=?, city=?, address=?, 
                 state=?, country=?, password=?, department=?, image=?, description=? 
              WHERE id=?`,
-            [name, gender, email, age, phone, birthdate, city, address, state, country, password, department, filename, description, studentId]
+            [name, gender, email, age,salary,attendence,joining_date,experience_years,qualification, phone, birthdate, city, address, state, country, password, department, filename, description, studentId]
         );
 
         response.status(200).json({
@@ -425,6 +442,11 @@ app.patch('/patch-images/:id', upload.single("producting"), async (request, resp
                 gender,
                 email,
                 age,
+                salary,
+                attendence,
+                joining_date,
+                experience_years,
+                qualification,
                 phone,
                 birthdate,
                 city,
